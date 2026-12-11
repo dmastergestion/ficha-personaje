@@ -2,6 +2,7 @@ import { db } from "@/db";
 import {
   CharacterSchema,
   TrackerExportSchema,
+  TRACKER_EXPORT_SCHEMA_VERSION,
   type Character,
   type TrackerExport,
 } from "@/schemas/character";
@@ -83,15 +84,27 @@ export function exportarBackup(character: Character): string {
   return JSON.stringify(CharacterSchema.parse(character), null, 2);
 }
 
+function clampEntero(valor: number, min: number, max: number): number {
+  const n = Number.isFinite(valor) ? Math.trunc(valor) : min;
+  return Math.min(max, Math.max(min, n));
+}
+
+function textoExport(valor: string, porDefecto: string): string {
+  const limpio = valor.trim();
+  return (limpio || porDefecto).slice(0, 100);
+}
+
+/** Export mínimo para trackerDM; cumple `tracker-export-v1.json` (cotas aplicadas con clamp). */
 export function exportarTracker(character: Character, armorClass: number): string {
   const payload: TrackerExport = {
-    nombre: character.identity.name,
-    jugador: character.identity.playerName,
-    nivel: character.identity.level,
-    hp_max: character.combat.hpMax,
-    hp_actual: character.combat.hpCurrent,
-    ca: armorClass,
-    iniciativa: iniciativa(character),
+    schema_version: TRACKER_EXPORT_SCHEMA_VERSION,
+    nombre: textoExport(character.identity.name, "Sin nombre"),
+    jugador: textoExport(character.identity.playerName, "Sin jugador"),
+    nivel: clampEntero(character.identity.level, 1, 20),
+    hp_max: clampEntero(character.combat.hpMax, 1, Number.MAX_SAFE_INTEGER),
+    hp_actual: clampEntero(character.combat.hpCurrent, -999, Number.MAX_SAFE_INTEGER),
+    ca: clampEntero(armorClass, 0, 30),
+    iniciativa: clampEntero(iniciativa(character), -10, 30),
   };
 
   return JSON.stringify(TrackerExportSchema.parse(payload), null, 2);

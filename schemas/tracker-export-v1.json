@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/dmastergestion/ficha-personaje/master/schemas/tracker-export-v1.json",
+  "title": "TrackerExport v1 — Contrato mínimo PWA ficha-personaje → trackerDM",
+  "description": "Campos obligatorios del tracker de personaje exportado desde la PWA. additionalProperties=true intencionado: este esquema es el contrato mínimo, no el validador total del export.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "nombre",
+    "jugador",
+    "nivel",
+    "hp_max",
+    "hp_actual",
+    "ca",
+    "iniciativa"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "1",
+      "description": "Versión del contrato de exportación. Permite detección de incompatibilidad en el consumidor antes de procesar el payload."
+    },
+    "nombre": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100,
+      "description": "Nombre del personaje. No puede ser vacío."
+    },
+    "jugador": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100,
+      "description": "Nombre del jugador. Requerido y no puede ser cadena vacía."
+    },
+    "nivel": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 20,
+      "description": "Nivel del personaje (D&D 2024, rango 1-20)."
+    },
+    "hp_max": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Puntos de golpe máximos. Siempre mayor que cero."
+    },
+    "hp_actual": {
+      "type": "integer",
+      "minimum": -999,
+      "description": "Puntos de golpe actuales. Puede ser negativo (reglas de muerte masiva) pero con cota inferior práctica."
+    },
+    "ca": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 30,
+      "description": "Clase de Armadura. Máximo práctico 30 en D&D 2024."
+    },
+    "iniciativa": {
+      "type": "integer",
+      "minimum": -10,
+      "maximum": 30,
+      "description": "Bono de iniciativa. Rango práctico D&D 2024."
+    }
+  },
+  "additionalProperties": true,
+  "$comment": "CRÍTICO: additionalProperties=true es INTENCIONADO. El esquema define el contrato mínimo; los consumidores deben ignorar campos extra del export completo de la PWA."
+}

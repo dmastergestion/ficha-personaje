@@ -12,7 +12,7 @@ disable-model-invocation: true
 
 ## Flujo
 
-1. Alcance → archivo en `src/rules/` (mapa: `AGENTS.md`)
+1. Alcance → archivo en `src/rules/` (mapa: `CLAUDE.md`)
 2. Dudas → sección relevante de `SPEC.md`
 3. Regla nueva no documentada → proponer 3 líneas, esperar OK
 4. Implementar función pura + `foo.test.ts`

@@ -203,14 +203,22 @@ export const CharacterSchema = z.object({
 export type Character = z.infer<typeof CharacterSchema>;
 export type EquipmentItem = z.infer<typeof equipmentItemSchema>;
 
+/**
+ * Contrato mínimo del export para trackerDM / suiteDM.
+ * Espejo de `schemas/tracker-export-v1.json` (contrato con trackerDM).
+ * Campos extra permitidos.
+ */
+export const TRACKER_EXPORT_SCHEMA_VERSION = "1" as const;
+
 export const TrackerExportSchema = z.object({
-  nombre: z.string(),
-  jugador: z.string(),
+  schema_version: z.literal(TRACKER_EXPORT_SCHEMA_VERSION),
+  nombre: z.string().min(1).max(100),
+  jugador: z.string().min(1).max(100),
   nivel: z.number().int().min(1).max(20),
   hp_max: z.number().int().min(1),
-  hp_actual: z.number().int(),
-  ca: z.number().int().min(0),
-  iniciativa: z.number().int(),
+  hp_actual: z.number().int().min(-999),
+  ca: z.number().int().min(0).max(30),
+  iniciativa: z.number().int().min(-10).max(30),
 });
 
 export type TrackerExport = z.infer<typeof TrackerExportSchema>;

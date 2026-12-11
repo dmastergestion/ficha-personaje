@@ -1,0 +1,13 @@
+{
+  "nombre": "Faladrin Viento del Norte",
+  "jugador": "Marcos",
+  "nivel": 5,
+  "hp_max": 42,
+  "hp_actual": 30,
+  "ca": 15,
+  "iniciativa": 3,
+  "schema_version": "1",
+  "condiciones": ["envenenado"],
+  "inspiracion": true,
+  "velocidad": 9
+}

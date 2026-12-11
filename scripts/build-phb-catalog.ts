@@ -72,6 +72,8 @@ function findPack(): PackFile {
   process.exit(1);
 }
 
+type SpellRow = Record<string, unknown> & { id: string };
+
 function mergeById<T extends { id: string }>(base: T[], extra: T[]): T[] {
   const map = new Map(base.map((item) => [item.id, item]));
   for (const item of extra) {
@@ -127,10 +129,10 @@ function main() {
   const species = mergeById(baseSpecies, packSpecies);
 
   const spells = mergeById(
-    loadJson<Record<string, unknown>[]>(path.join(srdDir, "spells.json")),
+    loadJson<SpellRow[]>(path.join(srdDir, "spells.json")),
     (pack.spells ?? []).map((s) => {
       const id = idSrdConjuro(s.id) ?? s.id;
-      const row: Record<string, unknown> = {
+      const row: SpellRow = {
         id,
         srdId: s.externalId ?? id,
         nameEn: s.nameEn,

@@ -112,10 +112,6 @@ export type SpellGrant = {
   resourceOnly?: boolean;
 };
 
-function nivelClase(classes: ClassLevel[], classId: string): number {
-  return classes.find((c) => c.classId === classId)?.level ?? 0;
-}
-
 function atributoEleccion(
   character: Character,
   abilityChoiceKey?: string,

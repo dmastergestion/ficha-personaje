@@ -12,7 +12,7 @@ Incluye el **catálogo PHB 2024 en español** (conjuros, clases, subclases, espe
 
 ## Desarrollo (solo mantenedores)
 
-Requiere Node.js ≥ 20 para modificar código o regenerar datos SRD.
+Requiere Node.js ≥ 20 (CI y Pages usan **Node 22**; recomendado) para modificar código o regenerar datos SRD.
 
 ```powershell
 cd ficha-personaje
@@ -20,14 +20,20 @@ npm install
 npm run dev
 ```
 
-Regenerar catálogo SRD (requiere clones en `vendor/`):
+**Atajo Windows:** `Abrir ficha.bat` (doble clic) instala dependencias la primera vez y abre `npm run dev`. Requiere Node.js instalado; no sirve para jugar sin Node (para eso, la app publicada).
+
+Regenerar catálogo SRD con `npm run build:data` (requiere clones en `vendor/`):
 
 ```powershell
-git clone --depth 1 https://github.com/downfallx/dnd-5e-srd-markdown.git vendor/dnd-5e-srd-markdown
+git clone --depth 1 --filter=blob:none --sparse https://github.com/5etools-mirror-3/5etools-src.git vendor/5etools-src
+git -C vendor/5etools-src sparse-checkout set data   # o: npm run fetch:5etools
 git clone --depth 1 --filter=blob:none --sparse https://github.com/foundryvtt/dnd5e.git vendor/dnd5e
 git clone --depth 1 https://github.com/foundryvtt-sinregistrar/translate-dnd5e-sdr2-es.git vendor/translate-dnd5e-sdr2-es
+npm run build:content-pack   # vendor/content-pack/xphb-pack.json (lo necesitan build-phb-i18n y build-phb-catalog)
 npm run build:data
 ```
+
+`vendor/dnd-5e-srd-markdown` solo hace falta para `build:wild-shape-combat` (`animals.md`).
 
 Traducciones PHB completas en español (conjuros, dotes, trasfondos, rasgos de subclase; requiere pack local):
 
@@ -39,7 +45,7 @@ npm run build:phb-i18n
 
 Los JSON en `src/data/i18n/` y `src/data/srd/subclass-feature-meta.json` se versionan: GitHub Pages incluye el español PHB sin importar el pack.
 
-**Contenido PHB 2024:** se genera en CI y se empaqueta en la PWA (`public/content-pack/`, gitignored en local). Para regenerar en tu máquina:
+**Contenido PHB 2024 en deploy:** `.github/workflows/pages.yml` clona `5etools-src` y `translate-dnd5e-sdr2-es` y ejecuta `build:content-pack`, `build:phb-i18n` y `copy:content-pack` antes de `npm run build`, así que el deploy **regenera** parte de los datos (no publica exactamente lo versionado). El resultado `public/content-pack/xphb-pack.json` (gitignored en local) se copia a `dist/`, pero **hoy la app no lo carga en runtime**: el catálogo sale de `src/data/`. Para regenerarlo en tu máquina:
 
 ```powershell
 npm run fetch:5etools
@@ -52,16 +58,31 @@ Los JSON generados en `src/data/` se versionan para que CI y usuarios no dependa
 
 | Comando | Descripción |
 |---------|-------------|
-| `npm run dev` | Servidor local Vite |
-| `npm run build` | Build producción |
-| `npm test` | Vitest (reglas + db) |
-| `npm run build:data` | Regenerar SRD + PHB embebido + traducciones ES |
+| `npm run dev` | Copia el content pack (si existe) y arranca Vite |
+| `npm run prepare:pdf-template` | Generar `public/pdf/pj2024-template.pdf` desde el editable oficial (Python) |
+| `npm run build` | `tsc -b` + build de producción |
+| `prebuild` | Automático antes de `build`: comprueba la plantilla PDF y copia el content pack |
+| `npm run preview` | Servir `dist/` localmente |
+| `npm test` | Vitest (una pasada) |
+| `npm run test:watch` | Vitest en modo watch |
+| `npm run build:data` | Pipeline completo: SRD + i18n ES + conjuros + extras + rasgos + catálogo PHB (requiere `vendor/`) |
+| `npm run build:srd` | Solo catálogo Foundry (`classes.json`, `spells.json`, …) desde `vendor/dnd5e` |
+| `npm run build:phb-i18n` | Textos PHB en español + `subclass-feature-meta.json` |
+| `npm run build:spell-components-es` | Componentes de conjuro en español |
+| `npm run build:spell-i18n-es` | Nombres/descripciones de conjuros en español |
+| `npm run build:spell-meta` | `spell-meta.json` (alcances, etc.) desde 5etools |
+| `npm run build:spell-lists` | Listas de conjuros por clase |
+| `npm run build:subclass-spell-grants` | Conjuros concedidos por subclase |
+| `npm run build:srd-extras` | Dotes y metadatos de especie/trasfondo/arma |
 | `npm run build:phb-catalog` | Fusionar IDs PHB 2024 en `src/data/srd/` (requiere pack local) |
-| `npm run build:srd` | Solo catálogo Foundry (`classes.json`, `spells.json`, …) |
-| `npm run fetch:5etools` | Descargar JSON 5etools (solo `data/`) |
-| `npm run build:content-pack` | Generar pack XPHB local desde 5etools |
-| `npm run build:wild-shape-combat` | Combate de forma salvaje: `npm run build:wild-shape-combat -- <animals.md>` |
-| `npm run prepare:pdf-template` | Copiar plantilla oficial editable a `public/pdf/` |
+| `npm run build:origin-i18n` | Textos de origen (especies/trasfondos) en español |
+| `npm run build:class-features` | `class-feature-meta.json` (rasgos de clase) |
+| `npm run build:wild-shape-combat` | Combate de forma salvaje: `npm run build:wild-shape-combat -- <animals.md>` (dnd-5e-srd-markdown) |
+| `npm run fetch:5etools` | Descargar JSON 5etools (solo `data/`) a `vendor/5etools-src` |
+| `npm run build:content-pack` | Generar `vendor/content-pack/xphb-pack.json` desde 5etools |
+| `npm run copy:content-pack` | Parchear en ES y copiar el pack a `public/content-pack/` |
+| `npm run build:pack` | `build:content-pack` + `build:phb-i18n` + `copy:content-pack` |
+| `npm run patch:content-pack-es` | Parchear un pack con traducciones ES (lo usa `copy:content-pack`) |
 | `npm run normalize:manual-i18n` | Pulido editorial en JSON manuales y catálogos generados |
 | `npm run generate:subclass-features-manual` | Regenerar borrador de rasgos de subclase PHB (ver abajo) |
 
@@ -94,13 +115,13 @@ npm run prepare:pdf-template -- "C:\ruta\a\Pj2024Editable.pdf"
 - Asistente de creación por pasos, multiclase SRD, condiciones con reglas automáticas
 - Inventario con peso y carga (STR × 15 lb)
 - Export JSON, tracker y **PDF** (ficha oficial 2024 rellenable)
+  - El export **tracker** (`tracker-<nombre>-<fecha>.json`) lo importa trackerDM. Contrato: [`schemas/tracker-export-v1.json`](schemas/tracker-export-v1.json) (fuente única; antes vivía en `dnd-data-es`), con ejemplos en `schemas/ejemplos/` y test en `src/db/tracker-export.test.ts`.
 - PWA offline con aviso de actualización
 
 ## Documentación
 
 - [`SPEC.md`](SPEC.md) — contrato del proyecto (cualquier IA)
-- [`PROMPT.md`](PROMPT.md) — resumen operativo para asistentes
-- [`.cursor/rules/ficha-personaje.mdc`](.cursor/rules/ficha-personaje.mdc) — regla Cursor (agente principal)
+- [`CLAUDE.md`](CLAUDE.md) — instrucciones para Claude
 
 ## Licencia SRD
 

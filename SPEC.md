@@ -1,8 +1,8 @@
 # SPEC — Ficha de personaje D&D 2024 (PWA)
 
-Contrato del proyecto para **cualquier** asistente IA. **Cursor** = implementación principal; Gemini u otros = apoyo. Alcance congelado por **fase** (v1 / v2). Ante dudas no documentadas aquí: proponer en 3 líneas y esperar OK antes de codificar reglas D&D o nuevas librerías.
+Contrato del proyecto para **cualquier** asistente IA. **Claude Code** = implementación. Alcance congelado por **fase** (v1 / v2). Ante dudas no documentadas aquí: proponer en 3 líneas y esperar OK antes de codificar reglas D&D o nuevas librerías.
 
-Regla Cursor: `.cursor/rules/ficha-personaje.mdc` · Resumen operativo: `PROMPT.md`.
+Instrucciones para Claude: `CLAUDE.md`.
 
 ---
 
@@ -88,6 +88,8 @@ Tracker de iniciativa de grupo, mapas, multijugador, vista DM/party, VTT, backen
 ficha-personaje/
 ├── .github/workflows/     # CI: test, build, deploy Pages
 ├── public/
+│   ├── pdf/pj2024-template.pdf   # Plantilla PDF oficial (versionada)
+│   └── content-pack/      # Pack XPHB copiado en build (hoy la app no lo carga)
 ├── scripts/
 │   ├── build-srd.ts              # YAML Foundry → classes/weapons/spells/… (+ ritual/concentración)
 │   ├── build-srd-extras.ts       # 5etools → feats + metas de origen/arma
@@ -97,32 +99,27 @@ ficha-personaje/
 │   ├── build-class-features.ts   # class-feature-meta (rasgos de clase)
 │   ├── convert-5etools.ts        # Pack XPHB local
 │   ├── build-phb-catalog.ts      # Fusiona IDs PHB en JSON embebidos
-│   ├── prepare-pdf-template.py   # Plantilla PDF local (gitignored)
+│   ├── prepare-pdf-template.py   # Regenera la plantilla PDF (la versionada está en public/pdf/)
 │   └── check-pdf-template.mjs    # Aviso solo en build local
 ├── src/
 │   ├── app/               # Router, providers, layout
-│   ├── components/        # UI (shadcn + compuestos ficha)
+│   ├── components/        # UI propia (Tailwind; sin shadcn) + compuestos ficha
 │   ├── db/                # Dexie schema, migraciones, repositorio
 │   ├── hooks/
 │   ├── pages/             # Pantallas (ver flujos)
 │   ├── pdf/               # Mapeo y relleno PDF oficial
-│   ├── rules/             # Motor puro (sin React)
-│   │   ├── dice.ts
-│   │   ├── ability.ts
-│   │   ├── character.ts
-│   │   ├── combat.ts
-│   │   ├── spells.ts
-│   │   ├── rests.ts       # v1: solo short/long rest helpers
+│   ├── rules/             # Motor puro (sin React): ~60 módulos + *.test.ts
+│   │   ├── character.ts, ability.ts, combat.ts, spells.ts, rests.ts, …
 │   │   └── srd/           # lookup sobre JSON estático
 │   ├── schemas/           # Zod: personaje, export, SRD
 │   ├── stores/            # Zustand
 │   ├── data/
-│   │   ├── srd/           # JSON generado (gitignored o committed post-build)
-│   │   └── i18n/
+│   │   ├── srd/           # JSON generado por build:data, versionado en git
+│   │   └── i18n/          # Textos ES (versionados)
 │   ├── lib/               # utils, i18n t(), constants
 │   └── test/
 ├── SPEC.md
-├── PROMPT.md
+├── CLAUDE.md
 └── README.md
 ```
 
@@ -225,7 +222,7 @@ Modificadores de atributo, bonificador de competencia, CA calculada, modificador
 | Formato | Archivo | Uso |
 |---------|---------|-----|
 | Backup completo | `ficha-{name}-{date}.json` | `CharacterSchema` completo |
-| Tracker mínimo | `tracker-{name}.json` | `{ nombre, jugador, nivel, hp_max, hp_actual, ca, iniciativa }` |
+| Tracker mínimo | `tracker-{nombre}-{fecha}.json` | `{ schema_version: "1", nombre, jugador, nivel, hp_max, hp_actual, ca, iniciativa }` — contrato `schemas/tracker-export-v1.json` (fuente única; trackerDM guarda una copia en `shared/contrato_pwa/`); `jugador` vacío → `"Sin jugador"`, `ca` acotada 0–30, `iniciativa` −10…30 |
 | PDF oficial | `ficha-{name}.pdf` | AcroForm con plantilla en `public/pdf/` |
 
 Import: validar con Zod + `migrateCharacter`; rechazar con mensaje en español si falla.

@@ -3,6 +3,9 @@
   "private": true,
   "version": "0.3.0",
   "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "dev": "tsx scripts/copy-content-pack.ts && vite",
     "prepare:pdf-template": "python scripts/prepare-pdf-template.py",
