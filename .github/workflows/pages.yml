@@ -49,10 +49,13 @@ jobs:
             vendor/translate-dnd5e-sdr2-es
       - run: npm run build:content-pack
       - run: npm run build:phb-i18n
-      - run: npm run copy:content-pack
+      # El pack solo sirve para generar los datos: sin borrarlo, prebuild lo copiaría a la web pública.
+      - run: rm -rf vendor/content-pack
       - run: npm run build
         env:
           GITHUB_ACTIONS: true
+      - name: Comprobar que no se publica el pack
+        run: test ! -e dist/content-pack
       - uses: actions/upload-pages-artifact@v3
         with:
           name: github-pages-${{ github.event.workflow_run.id }}
