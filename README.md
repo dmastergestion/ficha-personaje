@@ -45,7 +45,7 @@ npm run build:phb-i18n
 
 Los JSON en `src/data/i18n/` y `src/data/srd/subclass-feature-meta.json` se versionan: GitHub Pages incluye el español PHB sin importar el pack.
 
-**Contenido PHB 2024 en deploy:** `.github/workflows/pages.yml` clona `5etools-src` y `translate-dnd5e-sdr2-es` y ejecuta `build:content-pack`, `build:phb-i18n` y `copy:content-pack` antes de `npm run build`, así que el deploy **regenera** parte de los datos (no publica exactamente lo versionado). El resultado `public/content-pack/xphb-pack.json` (gitignored en local) se copia a `dist/`, pero **hoy la app no lo carga en runtime**: el catálogo sale de `src/data/`. Para regenerarlo en tu máquina:
+**Contenido PHB 2024 en deploy:** `.github/workflows/pages.yml` clona `5etools-src` y `translate-dnd5e-sdr2-es` y ejecuta `build:content-pack` y `build:phb-i18n` antes de `npm run build`, así que el deploy **regenera** parte de los datos (no publica exactamente lo versionado). El pack se borra antes de compilar y **no se publica**: la app no lo carga en runtime, el catálogo sale de `src/data/`. Para regenerarlo en tu máquina:
 
 ```powershell
 npm run fetch:5etools
