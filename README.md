@@ -126,3 +126,5 @@ npm run prepare:pdf-template -- "C:\ruta\a\Pj2024Editable.pdf"
 ## Licencia SRD
 
 Contenido de reglas derivado del SRD 5.2.1 © Wizards of the Coast — [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Traducción ES: comunidad Foundry (`translate-dnd5e-sdr2-es`).
+
+Texto de atribución completo: [`public/NOTICE.md`](public/NOTICE.md) (se publica junto a la web).
