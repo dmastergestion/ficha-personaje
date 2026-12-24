@@ -12,8 +12,8 @@ class LegacyDatabase extends Dexie {
   }
 }
 
-describe("Dexie v2", () => {
-  it("persiste personaje schema v2", async () => {
+describe("Dexie", () => {
+  it("persiste personaje con el schema actual", async () => {
     const db = new FichaDatabase(`test-v2-${crypto.randomUUID()}`);
     const character = crearPersonajeVacio({
       name: "Test",

@@ -230,11 +230,14 @@ describe("spell-grants", () => {
     ];
 
     for (const pj of casos) {
-      for (const r of recursosConjurosOtorgados(pj)) {
+      const conConjuro = recursosConjurosOtorgados(pj).filter(
+        (r) => otorgamientoPorRecursoLibre(pj, r.id)?.spellId,
+      );
+      expect(conConjuro.length).toBeGreaterThan(0);
+      for (const r of conConjuro) {
         const grant = otorgamientoPorRecursoLibre(pj, r.id);
-        if (!grant?.spellId) continue;
         const vinculo = vinculoRecursoConjuro(pj, r.id);
-        expect(vinculo?.spellId).toBe(grant.spellId);
+        expect(vinculo?.spellId).toBe(grant?.spellId);
         expect(vinculo?.anchor).toMatch(/^conjuro-rasgo-/);
       }
     }

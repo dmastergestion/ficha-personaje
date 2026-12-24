@@ -17,9 +17,9 @@ describe("aplicarCambioPv", () => {
     const base = crearPersonajeVacio({ name: "T", playerName: "J", classId: "fighter" }).combat;
     const combat = { ...base, hpCurrent: 10, hpMax: 20, hpTemp: 5 };
 
-    const result = aplicarCambioPv(combat, 7);
+    const result = aplicarCambioPv(combat, 15);
 
-    expect(result.hpCurrent).toBe(17);
+    expect(result.hpCurrent).toBe(20);
     expect(result.hpTemp).toBe(5);
   });
 

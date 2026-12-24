@@ -65,6 +65,7 @@ describe("buildCatalog sin duplicar el PHB", () => {
     expect(catalog.subclasses.filter((s) => s.id === "hand" || s.id === "open-hand")).toHaveLength(
       1,
     );
+    expect(catalog.subclasses.some((s) => s.id === "hand")).toBe(true);
     expect(catalog.species.some((s) => s.id === "dragonborn")).toBe(false);
   });
 

@@ -329,6 +329,7 @@ describe("fijarRabia", () => {
     const base = crearPersonajeVacio({ name: "B", playerName: "J", classId: "barbarian", level: 1 });
     const pj = poblarRecursosSugeridos(base);
     const activa = fijarRabia(pj, true);
+    expect(activa.ok).toBe(true);
     if (!activa.ok) return;
     const off = fijarRabia(activa.character, false);
     expect(off.ok).toBe(true);

@@ -34,7 +34,7 @@ describe("parsearPaqueteEquipoClase", () => {
     expect(paquete!.gp).toBe(5);
   });
 
-  it("parsea el paquete B como oro", () => {
+  it("parsea el paquete C como oro", () => {
     const paquete = parsearPaqueteEquipoClase("fighter", "C", ORIGIN_CHOICES_EMPTY);
     expect(paquete).toEqual({
       items: [],

@@ -156,7 +156,7 @@ describe("crearPersonajeDesdeAsistente", () => {
       abilities: { str: 15, dex: 13, con: 14, int: 10, wis: 12, cha: 8 },
     });
     expect(farmer.feats.some((f) => f.id === "tough")).toBe(true);
-    expect(farmer.combat.hpMax).toBeGreaterThanOrEqual(10 + 2 + 1 + 2);
+    expect(farmer.combat.hpMax).toBe(10 + 2 + 1 + 2);
   });
 
   it("alto elfo brujo archifey recibe prestidigitación, paso brumoso y usos gratis", () => {
